@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+
+{% block title %}Tasks · To-Do List{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between gap-3 mb-4">
+  <div>
+    <h1 class="h2 mb-1">My tasks</h1>
+    <p class="text-secondary mb-0">Plan your work and track what’s complete.</p>
+  </div>
+
+  <form method="get" class="d-flex gap-2" role="search">
+    <input
+      class="form-control"
+      type="search"
+      name="q"
+      value="{{ query }}"
+      placeholder="Search task titles"
+      aria-label="Search task titles"
+    >
+    <button class="btn btn-outline-primary" type="submit">Search</button>
+
+    {% if query %}
+      <a class="btn btn-outline-secondary" href="{% url 'tasks:task_list' %}">
+        Clear
+      </a>
+    {% endif %}
+  </form>
+</div>
+
+{% if page_obj.object_list %}
+  <div class="d-grid gap-3">
+    {% for task in page_obj %}
+      <article class="card task-card">
+        <div class="card-body">
+          <div class="d-flex flex-column flex-md-row justify-content-between gap-3">
+            <div>
+              <h2 class="h5 {% if task.completed %}completed-task{% endif %}">
+                {{ task.title }}
+              </h2>
+
+              {% if task.description %}
+                <p class="mb-2">{{ task.description|linebreaksbr }}</p>
+              {% endif %}
+
+              {% if task.due_date %}
+                <small class="text-secondary">
+                  Due: {{ task.due_date|date:"M j, Y" }}
+                </small>
+              {% endif %}
+
+              {% if task.completed %}
+                <span class="badge text-bg-success ms-2">Complete</span>
+              {% else %}
+                <span class="badge text-bg-warning ms-2">Open</span>
+              {% endif %}
+            </div>
+
+            <div class="d-flex align-items-start gap-2 flex-wrap">
+              <form
+                method="post"
+                action="{% url 'tasks:task_toggle_complete' task.pk %}"
+              >
+                {% csrf_token %}
+                <button class="btn btn-sm btn-outline-success" type="submit">
+                  {% if task.completed %}Mark open{% else %}Complete{% endif %}
+                </button>
+              </form>
+
+              <a
+                class="btn btn-sm btn-outline-primary"
+                href="{% url 'tasks:task_edit' task.pk %}"
+              >
+                Edit
+              </a>
+
+              <a
+                class="btn btn-sm btn-outline-danger"
+                href="{% url 'tasks:task_delete' task.pk %}"
+              >
+                Delete
+              </a>
+            </div>
+          </div>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="alert alert-info">
+    {% if query %}
+      No tasks found with a title matching “{{ query }}”.
+    {% else %}
+      No tasks yet. Add your first task to get started.
+    {% endif %}
+  </div>
+{% endif %}
+
+{% if page_obj.has_other_pages %}
+  <nav class="mt-4" aria-label="Task pages">
+    <ul class="pagination">
+      {% if page_obj.has_previous %}
+        <li class="page-item">
+          <a
+            class="page-link"
+            href="?q={{ query|urlencode }}&page={{ page_obj.previous_page_number }}"
+          >
+            Previous
+          </a>
+        </li>
+      {% else %}
+        <li class="page-item disabled">
+          <span class="page-link">Previous</span>
+        </li>
+      {% endif %}
+
+      {% for number in page_obj.paginator.page_range %}
+        <li class="page-item {% if page_obj.number == number %}active{% endif %}">
+          <a
+            class="page-link"
+            href="?q={{ query|urlencode }}&page={{ number }}"
+          >
+            {{ number }}
+          </a>
+        </li>
+      {% endfor %}
+
+      {% if page_obj.has_next %}
+        <li class="page-item">
+          <a
+            class="page-link"
+            href="?q={{ query|urlencode }}&page={{ page_obj.next_page_number }}"
+          >
+            Next
+          </a>
+        </li>
+      {% else %}
+        <li class="page-item disabled">
+          <span class="page-link">Next</span>
+        </li>
+      {% endif %}
+    </ul>
+  </nav>
+{% endif %}
+
+<p class="small text-secondary">
+  Showing {{ page_obj.start_index }}–{{ page_obj.end_index }}
+  of {{ page_obj.paginator.count }} task{{ page_obj.paginator.count|pluralize }}.
+  Five tasks per page.
+</p>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block title %}Delete task · To-Do List{% endblock %}
+
+{% block content %}
+<div class="card task-card">
+  <div class="card-body p-4">
+    <h1 class="h3">Delete task?</h1>
+    <p>
+      Are you sure you want to delete
+      <strong>{{ task.title }}</strong>?
+    </p>
+
+    <form method="post">
+      {% csrf_token %}
+      <button class="btn btn-danger" type="submit">Delete task</button>
+      <a class="btn btn-outline-secondary" href="{% url 'tasks:task_list' %}">
+        Cancel
+      </a>
+    </form>
+  </div>
+</div>
+{% endblock %}
